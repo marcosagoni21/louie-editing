@@ -1,0 +1,24 @@
+{
+  "raw_footage_dir": "raw_footage",
+  "output_dir": "clips_out",
+  "projects_dir": "projects",
+  "min_clip_sec": 15.0,
+  "max_clip_sec": 30.0,
+  "default_clip_sec": 22.0,
+  "platforms": ["shorts", "tiktok", "reels"],
+  "default_fit": "blur",
+  "default_fps": 30,
+  "loudness": {
+    "lufs": -14.0,
+    "tp": -1.0
+  },
+  "auto_highlights": {
+    "clips_per_video": 3,
+    "rank_by": "audio",
+    "pre_roll_sec": 4.0,
+    "post_roll_sec": 4.0,
+    "min_gap_sec": 5.0
+  },
+  "video_extensions": [".mp4", ".mkv", ".mov", ".webm", ".avi", ".ts", ".m4v"],
+  "use_hw": false
+}

@@ -1,0 +1,39 @@
+# Ignore large raw and rendered media files so GitHub stays fast and clean
+raw_footage/*
+!raw_footage/.gitkeep
+
+clips_out/**/*.mp4
+clips_out/**/*.mov
+clips_out/**/*.mkv
+clips_out/**/*.webm
+clips_out/**/*.png
+clips_out/**/*.jpg
+clips_out/**/*.json
+!clips_out/.gitkeep
+!clips_out/**/.gitkeep
+
+projects/*.json
+!projects/.gitkeep
+!projects/README.md
+
+# Optional local brand config (keep brand.example.json tracked)
+brand.json
+
+# Temp / working directories
+work/
+tmp/
+*.tmp
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini

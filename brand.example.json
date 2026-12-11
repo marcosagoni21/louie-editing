@@ -1,0 +1,11 @@
+{
+  "name": "Louie Gaming",
+  "font": "Arial",
+  "primary_color": "#FFFFFF",
+  "accent_color": "#FFD400",
+  "background_color": "#0D1117",
+  "logo": "assets/logo.png",
+  "logo_position": "top-right",
+  "logo_scale": 140,
+  "safe_margin": 80
+}
