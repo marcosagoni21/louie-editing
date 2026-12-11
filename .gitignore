@@ -22,6 +22,7 @@ longform/exports/**/*.mkv
 longform/exports/**/*.webm
 longform/exports/**/*.png
 longform/exports/**/*.jpg
+longform/exports/**/*.json
 !longform/exports/.gitkeep
 !longform/exports/**/.gitkeep
 

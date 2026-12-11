@@ -91,6 +91,23 @@ python scripts/longform_pipeline.py assemble \
 python scripts/longform_pipeline.py cutdown --input longform/raw_footage/vod.mp4 --target-minutes 10 --hw
 ```
 
+## Virality Grader (`scripts/virality_grader.py`)
+
+Both short-form clips and longform YouTube videos have dedicated **100-point rubrics** (5 dimensions x 20 pts) using real `ffmpeg-skill` measurements:
+
+- **Short-form (`--format short`)**: Technical Integrity (`1080x1920`, `-14 LUFS`, 0 defects), Stop / First-3s Hook Power, Retention & Pacing (`15–30s`, dead air, motion flow), Climax & Loop Curve (late payoff & tight ending), Packaging & Safe Zones (`--title`, captions, `--sheet`).
+- **Longform (`--format longform`)**: YouTube Technical (`1920x1080`, `60 fps` preferred, `-14 LUFS`), Opening Hook (first 15–20s), Pacing & Dead-Air Control, Structure & Audio Mix (chapters, transitions, stereo/ducked music), Packaging & Thumbnails.
+
+```bash
+# Grade any exported video standalone (auto-detects short vs longform)
+python scripts/virality_grader.py clips_out/shorts/play_shorts.mp4 --project projects/play_shorts.project.json
+python scripts/virality_grader.py longform/exports/ep01_youtube.mp4 --project longform/projects/ep01_youtube.project.json
+
+# Or pass --grade directly while clipping/assembling:
+python scripts/clip_pipeline.py clip --input raw_footage/match.mp4 --start 12:34 --duration 22 --title "BARON STEAL" --sheet --grade
+python scripts/longform_pipeline.py assemble --name ep01 --clip "longform/raw_footage/vod.mp4@0:00-8:30|Game 1" --grade
+```
+
 ## Running Tests
 
 ```bash

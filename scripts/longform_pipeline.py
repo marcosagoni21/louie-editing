@@ -329,17 +329,32 @@ def cmd_assemble(args: argparse.Namespace, cfg: Dict[str, Any], skill_scripts_di
         export_timeline=timeline_path,
     )
 
+    grade_res: Optional[Dict[str, Any]] = None
+    if args.grade and not args.dry_run and out_file.exists():
+        from virality_grader import grade_video
+
+        grade_res = grade_video(
+            skill_scripts_dir=skill_scripts_dir,
+            video_path=out_file,
+            fmt="longform",
+            platform="youtube",
+            project_path=proj_file,
+            save_report=True,
+        )
+
     payload = {
         "output": str(out_file),
         "project": str(proj_file),
         "timeline": str(timeline_path) if timeline_path else None,
         "chapters": chapters or [],
+        "grade": grade_res,
         "render": render_res,
     }
     if args.json:
         print(json.dumps(payload, indent=2))
     else:
-        print(f"[youtube] {out_file} -> status={render_res.get('status', 'ok')}, verified={render_res.get('verified')}")
+        grade_str = f", grade={grade_res['score']}/100" if grade_res else ""
+        print(f"[youtube] {out_file} -> status={render_res.get('status', 'ok')}, verified={render_res.get('verified')}{grade_str}")
         if chapters:
             print("Chapters:")
             for ch in chapters:
@@ -428,11 +443,25 @@ def cmd_cutdown(args: argparse.Namespace, cfg: Dict[str, Any], skill_scripts_dir
         dry_run=args.dry_run,
         export_timeline=timeline_path,
     )
-    payload = {"output": str(out_file), "project": str(proj_file), "chapters": chapters, "render": render_res}
+    grade_res: Optional[Dict[str, Any]] = None
+    if args.grade and not args.dry_run and out_file.exists():
+        from virality_grader import grade_video
+
+        grade_res = grade_video(
+            skill_scripts_dir=skill_scripts_dir,
+            video_path=out_file,
+            fmt="longform",
+            platform="youtube",
+            project_path=proj_file,
+            save_report=True,
+        )
+
+    payload = {"output": str(out_file), "project": str(proj_file), "chapters": chapters, "grade": grade_res, "render": render_res}
     if args.json:
         print(json.dumps(payload, indent=2))
     else:
-        print(f"[youtube-cutdown] {out_file} -> status={render_res.get('status', 'ok')}, verified={render_res.get('verified')}")
+        grade_str = f", grade={grade_res['score']}/100" if grade_res else ""
+        print(f"[youtube-cutdown] {out_file} -> status={render_res.get('status', 'ok')}, verified={render_res.get('verified')}{grade_str}")
     return 0
 
 
@@ -492,6 +521,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ass.add_argument("--fast", action="store_true", help="Use fast x264 preset")
     p_ass.add_argument("--overwrite", action="store_true", help="Overwrite existing files")
     p_ass.add_argument("--dry-run", action="store_true", help="Generate project JSON without rendering")
+    p_ass.add_argument("--grade", action="store_true", help="Run longform virality grader on output")
     p_ass.add_argument("--json", action="store_true", help="Print JSON output")
 
     p_cut = sub.add_parser("cutdown", help="Auto-cutdown a long VOD into a highlight compilation")
@@ -515,6 +545,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_cut.add_argument("--fast", action="store_true")
     p_cut.add_argument("--overwrite", action="store_true")
     p_cut.add_argument("--dry-run", action="store_true")
+    p_cut.add_argument("--grade", action="store_true", help="Run longform virality grader on output")
     p_cut.add_argument("--json", action="store_true")
 
     p_thumb = sub.add_parser("thumbnail", help="Extract thumbnail frame candidates or contact sheet PNGs")

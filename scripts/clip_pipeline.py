@@ -210,6 +210,13 @@ def run_skill_json(
     try:
         return json.loads(stdout)
     except json.JSONDecodeError:
+        first_brace = stdout.find("{")
+        last_brace = stdout.rfind("}")
+        if first_brace != -1 and last_brace > first_brace:
+            try:
+                return json.loads(stdout[first_brace : last_brace + 1])
+            except json.JSONDecodeError:
+                pass
         return {
             "returncode": proc.returncode,
             "stdout": stdout,
@@ -403,6 +410,7 @@ def render_clip_for_platforms(
     overwrite: bool = False,
     dry_run: bool = False,
     make_sheet: bool = False,
+    run_grade: bool = False,
 ) -> List[Dict[str, Any]]:
     projects_dir.mkdir(parents=True, exist_ok=True)
     results: List[Dict[str, Any]] = []
@@ -463,12 +471,27 @@ def render_clip_for_platforms(
                 look_args.append("--overwrite")
             run_skill_json(skill_scripts_dir, "look.py", look_args, check=False)
 
+        grade_res: Optional[Dict[str, Any]] = None
+        if run_grade and not dry_run and out_file.exists():
+            from virality_grader import grade_video
+
+            grade_res = grade_video(
+                skill_scripts_dir=skill_scripts_dir,
+                video_path=out_file,
+                fmt="short",
+                platform=platform,
+                project_path=proj_file,
+                sheet_path=sheet_path,
+                save_report=True,
+            )
+
         results.append(
             {
                 "platform": platform,
                 "output": str(out_file),
                 "project": str(proj_file),
                 "sheet": str(sheet_path) if sheet_path else None,
+                "grade": grade_res,
                 "render": render_res,
             }
         )
@@ -579,6 +602,7 @@ def cmd_clip(args: argparse.Namespace, cfg: Dict[str, Any], skill_scripts_dir: P
         overwrite=args.overwrite,
         dry_run=args.dry_run,
         make_sheet=args.sheet,
+        run_grade=args.grade,
     )
 
     if args.json:
@@ -587,7 +611,8 @@ def cmd_clip(args: argparse.Namespace, cfg: Dict[str, Any], skill_scripts_dir: P
         for res in results:
             status = res["render"].get("status", "ok")
             verified = res["render"].get("verified")
-            print(f"[{res['platform']}] {res['output']} -> status={status}, verified={verified}")
+            grade_str = f", grade={res['grade']['score']}/100" if res.get("grade") else ""
+            print(f"[{res['platform']}] {res['output']} -> status={status}, verified={verified}{grade_str}")
     return 0
 
 
@@ -654,6 +679,7 @@ def cmd_auto(args: argparse.Namespace, cfg: Dict[str, Any], skill_scripts_dir: P
                 overwrite=args.overwrite,
                 dry_run=args.dry_run,
                 make_sheet=args.sheet,
+                run_grade=args.grade,
             )
             all_results.append({"source": str(vid), "window": win, "outputs": rendered})
 
@@ -706,6 +732,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_clip.add_argument("--overwrite", action="store_true", help="Overwrite existing output files")
     p_clip.add_argument("--dry-run", action="store_true", help="Generate project.json & plan without rendering")
     p_clip.add_argument("--sheet", action="store_true", help="Generate a 3x2 safe-zone contact sheet PNG")
+    p_clip.add_argument("--grade", action="store_true", help="Run format-aware virality grader on output")
     p_clip.add_argument("--json", action="store_true", help="Print JSON output")
 
     p_auto = sub.add_parser("auto", help="Auto-detect top 15-30s highlights and export across platforms")
@@ -724,6 +751,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_auto.add_argument("--overwrite", action="store_true", help="Overwrite existing output files")
     p_auto.add_argument("--dry-run", action="store_true", help="Plan without rendering")
     p_auto.add_argument("--sheet", action="store_true", help="Generate contact sheets for visual check")
+    p_auto.add_argument("--grade", action="store_true", help="Run format-aware virality grader on outputs")
     p_auto.add_argument("--json", action="store_true", help="Print JSON output")
 
     return parser
