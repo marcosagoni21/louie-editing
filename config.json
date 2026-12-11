@@ -19,6 +19,25 @@
     "post_roll_sec": 4.0,
     "min_gap_sec": 5.0
   },
+  "longform": {
+    "workspace_dir": "longform",
+    "raw_footage_dir": "longform/raw_footage",
+    "exports_dir": "longform/exports",
+    "projects_dir": "longform/projects",
+    "default_resolution": "1920x1080",
+    "default_aspect": "16:9",
+    "default_fps": 60,
+    "loudness": {
+      "lufs": -14.0,
+      "tp": -1.0
+    },
+    "music_ducking": {
+      "duck": true,
+      "volume_db": -18,
+      "fade_out_sec": 2.5
+    }
+  },
   "video_extensions": [".mp4", ".mkv", ".mov", ".webm", ".avi", ".ts", ".m4v"],
   "use_hw": false
 }
+

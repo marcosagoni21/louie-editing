@@ -12,6 +12,29 @@ clips_out/**/*.json
 !clips_out/.gitkeep
 !clips_out/**/.gitkeep
 
+# Longform video workspace ignores
+longform/raw_footage/*
+!longform/raw_footage/.gitkeep
+
+longform/exports/**/*.mp4
+longform/exports/**/*.mov
+longform/exports/**/*.mkv
+longform/exports/**/*.webm
+longform/exports/**/*.png
+longform/exports/**/*.jpg
+!longform/exports/.gitkeep
+!longform/exports/**/.gitkeep
+
+longform/projects/*.json
+!longform/projects/.gitkeep
+
+longform/assets/**/*.mp3
+longform/assets/**/*.wav
+longform/assets/**/*.mp4
+longform/assets/**/*.mov
+!longform/assets/.gitkeep
+!longform/assets/**/.gitkeep
+
 projects/*.json
 !projects/.gitkeep
 !projects/README.md
@@ -37,3 +60,4 @@ venv/
 .DS_Store
 Thumbs.db
 desktop.ini
+
