@@ -8,19 +8,27 @@ Built on top of [`kajisho5/ffmpeg-skill`](https://github.com/kajisho5/ffmpeg-ski
 
 ```text
 .
-├── raw_footage/          # Drop raw gameplay VODs/clips here (git-ignored)
-├── clips_out/            # Rendered deliverables (git-ignored)
+├── raw_footage/          # Drop raw gameplay VODs/clips here for Shorts (git-ignored)
+├── clips_out/            # Rendered 15-30s vertical deliverables (git-ignored)
 │   ├── shorts/           # YouTube Shorts (1080x1920, -14 LUFS)
 │   ├── tiktok/           # TikTok (1080x1920, -14 LUFS)
 │   ├── reels/            # Instagram Reels (1080x1920, -14 LUFS)
 │   └── sheets/           # Optional 3x2 visual check contact sheets
-├── assets/               # Optional logo, music beds, SFX, fonts
-├── projects/             # Generated ffmpeg-skill project.json manifests
+├── longform/             # Separate workspace for full 16:9 YouTube videos
+│   ├── raw_footage/      # Longform VODs & commentary recordings (git-ignored)
+│   ├── exports/          # Rendered 1920x1080 YouTube MP4s + thumbnails (git-ignored)
+│   ├── projects/         # Longform project manifests & DaVinci/Premiere XML timelines
+│   ├── assets/           # Intros, outros, and background music beds
+│   └── README.md         # Longform workflow guide
+├── assets/               # Shared logos, fonts, overlays
+├── projects/             # Generated short-form project.json manifests
 ├── scripts/
-│   └── clip_pipeline.py  # Main CLI (scan, clip, auto)
+│   ├── clip_pipeline.py      # Short-form 15-30s CLI (scan, clip, auto)
+│   └── longform_pipeline.py  # Longform 16:9 YouTube CLI (scan, assemble, cutdown, thumbnail)
 ├── tests/
-│   └── test_clip_pipeline.py
-├── config.json           # Default clip lengths, platforms, fit mode, loudness
+│   ├── test_clip_pipeline.py
+│   └── test_longform_pipeline.py
+├── config.json           # Default settings for both short-form & longform
 └── brand.example.json    # Optional branding template (copy to brand.json)
 ```
 
@@ -60,6 +68,27 @@ python scripts/clip_pipeline.py clip \
 
 ```bash
 python scripts/clip_pipeline.py auto --count 3 --clip-length 22 --hw
+```
+
+## Longform YouTube Videos (`longform/`)
+
+For full-length **16:9** YouTube videos (`1920x1080`, `60 fps`, `-14 LUFS`), use the separate `longform/` workspace and `scripts/longform_pipeline.py` (see [`longform/README.md`](longform/README.md) for all options):
+
+```bash
+# Scan longform VODs
+python scripts/longform_pipeline.py scan
+
+# Assemble segments + intro/outro + background music + chapters + Premiere/Resolve XML
+python scripts/longform_pipeline.py assemble \
+  --name "ranked_climb_ep01" \
+  --clip "longform/raw_footage/game1.mp4@02:10-06:30|Early Game" \
+  --clip "longform/raw_footage/game1.mp4@18:40-24:15|Baron Fight" \
+  --remove-silence \
+  --export-timeline longform/projects/ranked_climb_ep01.xml \
+  --hw
+
+# Auto-cutdown a long VOD to ~10 minutes
+python scripts/longform_pipeline.py cutdown --input longform/raw_footage/vod.mp4 --target-minutes 10 --hw
 ```
 
 ## Running Tests
